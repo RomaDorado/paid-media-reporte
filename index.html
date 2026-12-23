@@ -27,7 +27,7 @@ h2 { font-size:18px; line-height:1.35; margin:0 0 4px; }
 header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:12px 32px; }
 section { margin-top:44px; }
 .filtro { display:flex; flex-wrap:wrap; gap:8px; border:0; margin:32px 0 0; padding:0; } .filtros { display:flex; flex-wrap:wrap; gap:20px 44px; margin-top:32px; } .filtros .filtro { margin:0; min-width:0; } .sala { flex-direction:column; } .sala label { font:600 11px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--suave); }
-select { font:600 15px/1.2 var(--txt); color:var(--tinta); background:var(--hoja); border:1px solid var(--linea2); border-radius:99px; padding:10px 38px 10px 18px; max-width:100%; min-width:230px; cursor:pointer; appearance:none;
+select { font:600 14px/1.2 var(--txt); color:var(--tinta); background:var(--hoja); border:1px solid var(--linea2); border-radius:99px; padding:10px 38px 10px 18px; max-width:100%; min-width:210px; cursor:pointer; appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--suave) 50%),linear-gradient(135deg,var(--suave) 50%,transparent 50%); background-size:6px 6px; background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%; background-repeat:no-repeat; }
 select:hover { border-color:var(--suave); } .filtros + section { margin-top:28px; }
 .filtro legend, .cifras p:first-child, .cab, .solo { font:600 11px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--suave); }
@@ -53,6 +53,7 @@ svg text { fill:var(--suave); font:400 12px var(--txt); font-variant-numeric:tab
 .revisar div { border-top:1px solid var(--mal); padding:12px 0 18px; } .revisar p + p { color:var(--suave); font-size:14px; }
 .lista { background:var(--hoja); border:1px solid var(--linea); border-radius:16px; margin-top:16px; padding:0 20px; }
 .fila { display:grid; grid-template-columns:62px minmax(0,1fr) 118px 118px 70px 112px; gap:0 18px; align-items:center; padding:14px 0; border-top:1px solid var(--linea); }
+.camp { grid-template-columns:minmax(0,1fr) 118px 118px 70px; } .lista > .fila:first-child { border-top:0; }
 .cab { border-top:0; padding:14px 0 10px; }
 .num { text-align:right; font-variant-numeric:tabular-nums; } .num b { font-weight:600; font-size:16px; } .num small { display:block; font-size:13px; color:var(--suave); }
 .dia { width:58px; text-align:center; background:var(--rosa-f); color:var(--azul); border-radius:11px; padding:9px 0 7px; font-size:18px; line-height:1.1; }
@@ -69,7 +70,7 @@ footer { margin-top:44px; max-width:72ch; font-size:13px; color:var(--suave); } 
 @media (max-width:820px) {
   main { padding:26px 16px 48px; } .cifras { grid-template-columns:1fr 1fr; gap:10px; } .cifras > div { padding:16px 14px; } .graficos { grid-template-columns:1fr; } .cab { display:none; }
   .lista { padding:0 16px; } .fila { grid-template-columns:58px minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.7fr); gap:12px; } .cab + .fila { border-top:0; } .fila .que { grid-column:2 / 5; }
-  .fila .num { text-align:left; grid-row:2; align-self:start; } .fila .num:nth-child(3) { grid-column:1 / 3; } .fila .estado { grid-column:1 / 5; } .solo { display:block; }
+  .fila .num { text-align:left; grid-row:2; align-self:start; } .fila .num:nth-child(3) { grid-column:1 / 3; } .camp { grid-template-columns:1fr 1fr .7fr; } .camp .que { grid-column:1 / 4; } .camp .num:nth-child(3) { grid-column:auto; } .fila .estado { grid-column:1 / 5; } .solo { display:block; }
 }
 @media print { body { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .fila, .grafico { break-inside:avoid; } .filtros { display:none; } }
 </style>
@@ -108,10 +109,10 @@ footer { margin-top:44px; max-width:72ch; font-size:13px; color:var(--suave); } 
     if (reintentar) { const b = el('button', '', 'Volver a cargar'); b.onclick = cargar; p.push(b); }
     app.replaceChildren(...p);
   }
-  function cambio(a, b) {
-    if (!ok(a) || !ok(b) || b === 0) return 'Sin periodo anterior con el que comparar';
+  function cambio(a, b, contra) {
+    if (!ok(a) || !ok(b) || b === 0) return 'Sin datos en el ' + contra;
     const q = Math.round((a / b - 1) * 100);
-    return q === 0 ? 'Igual que el periodo anterior' : (q > 0 ? '+' : '−') + ent.format(Math.abs(q)) + ' % vs. periodo anterior';
+    return q === 0 ? 'Igual que el ' + contra : (q > 0 ? '+' : '−') + ent.format(Math.abs(q)) + ' % vs. ' + contra;
   }
 
   function columnas(titulo, dias, campo, resaltar) {
@@ -128,7 +129,7 @@ footer { margin-top:44px; max-width:72ch; font-size:13px; color:var(--suave); } 
       dias.forEach((d, i) => {
         const x0 = L + i * w + (w - g) / 2, h = Math.max(0, y(0) - y(d[campo])), r = Math.min(4, h, g / 2);
         s.append(svg('path', { class: 'col' + (resaltar && i < n - 7 ? ' antes' : ''), d: `M${x0},${y(0)}v${-(h - r)}q0,${-r} ${r},${-r}h${g - 2 * r}q${r},0 ${r},${r}v${h - r}z` }));
-        if ((n - 1 - i) % (n > 20 ? 7 : Math.ceil(n / 5)) === 0) s.append(svg('text', { x: x0 + g / 2, y: H - 5, 'text-anchor': i === n - 1 ? 'end' : 'middle', dx: i === n - 1 ? g / 2 : 0 }, dia(d.f)));
+        if ((n - 1 - i) % (n > 20 ? 7 : Math.ceil(n / 5)) === 0) s.append(svg('text', { x: x0 + g / 2, y: H - 5, 'text-anchor': i === n - 1 ? 'end' : 'middle', dx: i === n - 1 ? g / 2 : 0 }, d.eje || dia(d.f)));
       });
       dias.forEach((d, i) => {
         const z = svg('rect', { class: 'zona', x: L + i * w, y: T, width: w, height: H - T - B, fill: 'transparent', tabindex: i === n - 1 ? 0 : -1, role: 'img', 'aria-label': d.txt + ': ' + eur(d[campo]) });
@@ -146,34 +147,70 @@ footer { margin-top:44px; max-width:72ch; font-size:13px; color:var(--suave); } 
 
   let graficos = [], elegido = '7', salaElegida = '';
   const NOMBRES = { 7: '1 semana', 30: '30 días', 90: '90 días', todo: 'Desde el inicio' };
-  // Más de 45 días se agrupan por semanas para que se puedan leer
-  function agrupar(dias) {
-    if (dias.length && elegido !== '90') return dias.map((x) => Object.assign({ txt: dia(x.f) }, x));
-    const g = [];
-    for (let fin = dias.length; fin > 0; fin -= 7) {
-      const t = dias.slice(Math.max(0, fin - 7), fin), suma = (c) => t.reduce((n, x) => n + x[c], 0);
-      g.unshift({ f: t[0].f, txt: dia(t[0].f) + ' al ' + dia(t[t.length - 1].f), inversion: suma('inversion'), ventas: suma('ventas') });
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIA = 864e5, utc = (iso) => { const p = partes(iso); return Date.UTC(p[0], p[1] - 1, p[2]); };
+  const nombrePeriodo = (k) => (k[0] === 'a' ? 'Todo ' + k.slice(1) : MESES[Number(k.slice(6)) - 1] + ' de ' + k.slice(1, 5));
+
+  // Calcula cualquier periodo a partir del historial por campaña y día
+  function calcular(datos, clave, marca) {
+    const H = datos.historico, cero = utc(H.base), ult = (utc(datos.datosHasta) - cero) / DIA;
+    const iso = (i) => new Date(cero + i * DIA).toISOString().slice(0, 10), idx = (y, m, d) => (Date.UTC(y, m, d) - cero) / DIA;
+    const camp = H.campanas.filter((c) => !marca || c.m === marca);
+    const suma = (lista, a, b) => {
+      const t = { inversion: 0, ventas: 0, compras: 0 };
+      lista.forEach((c) => { for (let i = 0; i < c.f.length; i += 4) if (c.f[i] >= a && c.f[i] <= b) { t.inversion += c.f[i + 1]; t.ventas += c.f[i + 2]; t.compras += c.f[i + 3]; } });
+      return t;
+    };
+    let ini, fin = ult, pIni, pFin, contra = 'periodo anterior', trozos = [];
+    const y = Number(clave.slice(1, 5)), m = Number(clave.slice(6)) - 1;
+    if (clave[0] === 'a') {
+      ini = idx(y, 0, 1); fin = Math.min(ult, idx(y, 11, 31)); pIni = idx(y - 1, 0, 1); pFin = pIni + fin - ini; contra = 'año anterior';
+      for (let k = 0; k < 12; k++) { const a = idx(y, k, 1); if (a <= fin) trozos.push([a, Math.min(fin, idx(y, k + 1, 0)), MESES[k] + ' de ' + y, MES[k]]); }
+    } else if (clave[0] === 'm') {
+      const ultimoDia = idx(y, m + 1, 0);
+      ini = idx(y, m, 1); fin = Math.min(ult, ultimoDia); pIni = idx(y, m - 1, 1); pFin = fin === ultimoDia ? ini - 1 : Math.min(ini - 1, pIni + fin - ini); contra = 'mes anterior';
+    } else {
+      const n = Number(clave); ini = ult - n + 1; pIni = ini - n; pFin = ini - 1;
     }
-    return g;
+    const real = Math.max(0, ini), cada = clave[0] === 'a' ? 'mes' : clave === '90' ? 'semana' : 'día';
+    if (cada === 'semana') for (let b = fin; b >= real; b -= 7) { const a = Math.max(real, b - 6); trozos.unshift([a, b, dia(iso(a)) + ' al ' + dia(iso(b)), dia(iso(a))]); }
+    if (cada === 'día') for (let i = clave === '7' ? Math.max(0, ult - 27) : real; i <= fin; i++) trozos.push([i, i, dia(iso(i)), dia(iso(i))]);
+    const serie = trozos.map((t) => Object.assign({ f: iso(Math.max(0, t[0])), txt: t[2], eje: t[3] }, suma(camp, t[0], t[1])));
+    const desde = Math.max(real, (utc(datos.contarDesde) - cero) / DIA);
+    return {
+      s: Object.assign({ desde: iso(real), hasta: iso(fin) }, suma(camp, ini, fin)), a: pIni >= 0 ? suma(camp, pIni, pFin) : null,
+      completo: ini >= 0, contra: contra, cada: cada, serie: serie,
+      evento: (id) => suma(H.campanas.filter((c) => c.e && c.e.includes(id)), desde, fin),
+      campanas: camp.map((c) => Object.assign({ nombre: c.n }, suma([c], ini, fin))).filter((c) => c.inversion > 0).sort((a, b) => b.inversion - a.inversion)
+    };
+  }
+  // Años y meses con datos, del más reciente al más antiguo
+  function listaPeriodos(datos) {
+    const a = partes(datos.historico.base), b = partes(datos.datosHasta), l = [];
+    for (let y = b[0]; y >= a[0]; y--) {
+      l.push('a' + y);
+      for (let m = y === b[0] ? b[1] : 12; m >= (y === a[0] ? a[1] : 1); m--) l.push('m' + y + '-' + String(m).padStart(2, '0'));
+    }
+    return l;
   }
   function mostrar(datos) {
-    const sala = salaElegida && (datos.salas || []).find((x) => x.codigo === salaElegida), d = sala ? Object.assign({}, datos, sala) : datos;
+    const conFiltro = !!datos.historico, sala = conFiltro && salaElegida && datos.marcas.find((x) => x.codigo === salaElegida), d = Object.assign({}, datos);
     if (sala) {
       d.eventos = datos.eventos.filter((e) => e.marca === sala.codigo);
       const t = (c) => d.eventos.reduce((n, e) => n + (e[c] || 0), 0);
       d.total = { inversion: t('inversion'), ventas: t('ventas') };
     }
-    const conFiltro = !!d.periodos, todo = conFiltro && elegido === 'todo', per = conFiltro && !todo ? d.periodos[elegido] : null;
-    const s = todo ? { inversion: d.total.inversion, ventas: d.total.ventas, compras: d.eventos.reduce((n, e) => n + (e.compras || 0), 0) } : per || d.semana;
-    const a = todo ? null : per ? per.anterior : d.anterior, semanal = !conFiltro || elegido === '7';
+    const todo = conFiltro && elegido === 'todo', per = conFiltro && !todo ? calcular(datos, elegido, sala ? sala.codigo : '') : null, pasado = !!per && /^[am]/.test(elegido);
+    const s = todo ? { inversion: d.total.inversion, ventas: d.total.ventas, compras: d.eventos.reduce((n, e) => n + (e.compras || 0), 0) } : per ? per.s : d.semana;
+    const a = todo ? null : per ? per.a : d.anterior, semanal = !conFiltro || elegido === '7';
     const h = partes(d.datosHasta), hoy = new Date();
     const retraso = Math.round((new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) - new Date(h[0], h[1] - 1, h[2])) / 864e5);
     const cifra = (t, v, c) => el('div', '', el('p', '', t), el('p', 'cifra', v), c ? el('p', 'cambio', c) : null);
     const conDatos = d.eventos.filter((e) => ok(e.roas)), resto = d.eventos.filter((e) => !ok(e.roas));
     const mal = conDatos.filter((e) => e.semaforo === 'Revisar');
-    const serie = !conFiltro ? agrupar(d.dias) : agrupar(d.diario.slice(-(semanal ? 28 : Number(elegido) || 90))), cada = conFiltro && elegido === '90' ? 'semana' : 'día';
+    const serie = per ? per.serie : d.dias.map((v) => Object.assign({ txt: dia(v.f) }, v)), cada = per ? per.cada : 'día';
     graficos = todo ? [] : [columnas('Inversión por ' + cada + ' (€)', serie, 'inversion', semanal), columnas('Ventas atribuidas a Meta por ' + cada + ' (€)', serie, 'ventas', semanal)];
-    const comp = (k) => (todo || !a ? '' : cambio(k === 'roas' ? roas(s) : s[k], a ? (k === 'roas' ? roas(a) : a[k]) : null));
+    const comp = (k) => (todo || !a ? '' : cambio(k === 'roas' ? roas(s) : s[k], a ? (k === 'roas' ? roas(a) : a[k]) : null, per ? per.contra : 'periodo anterior'));
     const grupo = (id, titulo, opciones, actual, cambiar) => {
       const f = el('fieldset', 'filtro', el('legend', '', titulo), ...opciones.map(([k, txt]) => {
         const b = el('button', '', txt); b.type = 'button'; b.setAttribute('aria-pressed', String(k === actual));
@@ -182,18 +219,20 @@ footer { margin-top:44px; max-width:72ch; font-size:13px; color:var(--suave); } 
       }));
       f.id = id; return f;
     };
-    const hayAlgo = (x) => x.diario.length > 0 || datos.eventos.some((e) => e.marca === x.codigo);
-    const selector = () => {
-      const s2 = document.createElement('select'); s2.id = 'sel-sala';
-      s2.append(new Option('Todas', ''), ...datos.salas.map((x) => new Option(x.nombre + ' (' + x.codigo + ')' + (hayAlgo(x) ? '' : ', sin datos'), x.codigo)));
-      s2.value = sala ? sala.codigo : '';
-      s2.onchange = () => { salaElegida = s2.value; mostrar(datos); document.getElementById('sel-sala').focus({ preventScroll: true }); };
-      const l = el('label', '', 'Sala o marca'); l.htmlFor = 'sel-sala';
-      return el('div', 'filtro sala', l, s2);
+    const usadas = conFiltro ? new Set(datos.historico.campanas.map((c) => c.m).concat(datos.eventos.map((e) => e.marca))) : new Set();
+    const hayAlgo = (x) => usadas.has(x.codigo);
+    const desplegable = (id, titulo, opciones, actual, cambiar) => {
+      const c = document.createElement('select'); c.id = id;
+      c.append(...opciones.map(([k, txt]) => new Option(txt, k))); c.value = actual;
+      c.onchange = () => { cambiar(c.value); mostrar(datos); document.getElementById(id).focus({ preventScroll: true }); };
+      const l = el('label', '', titulo); l.htmlFor = id;
+      return el('div', 'filtro sala', l, c);
     };
+    const mayus = (t) => t[0].toUpperCase() + t.slice(1);
     const filtro = conFiltro ? el('div', 'filtros', grupo('f-periodo', 'Periodo', ['7', '30', '90', 'todo'].map((k) => [k, NOMBRES[k]]), elegido, (k) => { elegido = k; }),
-datos.salas && datos.salas.length > 1 ? selector() : null) : null;
-    const valores = (e) => (per ? Object.assign({ roas: roas(e.periodos[elegido]) }, e.periodos[elegido]) : e);
+      desplegable('sel-mes', 'Histórico', (pasado ? [] : [['', 'Elige un mes o un año']]).concat(listaPeriodos(datos).map((k) => [k, mayus(nombrePeriodo(k))])), pasado ? elegido : '', (k) => { if (k) elegido = k; }),
+      desplegable('sel-sala', 'Sala o marca', [['', 'Todas']].concat(datos.marcas.map((m) => [m.codigo, m.nombre + ' (' + m.codigo + ')' + (hayAlgo(m) ? '' : ', sin datos')])), sala ? sala.codigo : '', (k) => { salaElegida = k; })) : null;
+    const valores = (e) => { if (!per) return e; const v = per.evento(e.id); return Object.assign({ roas: roas(v) }, v); };
 
     const cab = el('div', 'fila cab', el('span', '', 'Fecha'), el('span', '', 'Evento'), el('span', 'num', 'Inversión'), el('span', 'num', 'Ventas Meta'), el('span', 'num', 'ROAS'), el('span', '', 'Situación'));
     const lista = el('div', 'lista', cab, ...conDatos.map((e) => {
@@ -206,19 +245,30 @@ datos.salas && datos.salas.length > 1 ? selector() : null) : null;
         el('div', 'estado ' + (['Eficiente', 'Vigilar', 'Revisar'].includes(e.semaforo) ? e.semaforo : ''), e.semaforo || '—'));
     }));
 
+    const campanas = () => {
+      const l = per.campanas, n = (t, v, sub) => el('div', 'num', el('span', 'solo', t), el('b', '', v), sub ? el('small', '', sub) : null);
+      const fila = (c) => el('div', 'fila camp', el('div', 'que', el('div', 'nombre', c.nombre)), n('Inversión', eur(c.inversion)), n('Ventas Meta', eur(c.ventas), num(c.compras) + ' compras'), n('ROAS', x(roas(c))));
+      if (!l.length) return null;
+      const cabeza = el('div', 'fila camp cab', el('span', '', 'Campaña'), el('span', 'num', 'Inversión'), el('span', 'num', 'Ventas Meta'), el('span', 'num', 'ROAS'));
+      return el('section', '', el('h2', '', l.length > 12 ? 'Las 12 campañas con más inversión' : 'Campañas'),
+        l.length > 12 ? el('p', 'suave', 'De ' + l.length + ' campañas con gasto en este periodo.') : null, el('div', 'lista', cabeza, ...l.slice(0, 12).map(fila)),
+        l.length > 12 ? el('details', '', el('summary', '', 'Ver las otras ' + (l.length - 12)), el('div', 'lista', ...l.slice(12).map(fila))) : null);
+    };
+
     const bloques = [
       el('header', '', el('h1', '', 'Paid media Roller Group'), el('p', 'suave', 'Datos de Meta hasta el ' + dia(d.datosHasta) + ' ' + h[0])),
       retraso > 2 ? el('p', 'atraso', 'Los datos llevan ' + (retraso - 1) + ' días sin actualizarse. Las cifras son las del ' + dia(d.datosHasta) + '.') : null,
       filtro,
-      el('section', '', el('h2', '', (sala ? sala.nombre + ', ' : '') + (todo ? (sala ? 'eventos' : 'Eventos') + ' por celebrar desde el inicio de cada campaña' : (sala ? 'del ' : 'Del ') + dia(s.desde) + ' al ' + dia(s.hasta))),
+      el('section', '', el('h2', '', (sala ? sala.nombre + ', ' : '') + (todo ? (sala ? 'eventos' : 'Eventos') + ' por celebrar desde el inicio de cada campaña' : pasado ? (sala ? nombrePeriodo(elegido).toLowerCase() : mayus(nombrePeriodo(elegido))) : (sala ? 'del ' : 'Del ') + dia(s.desde) + ' al ' + dia(s.hasta))),
         el('div', 'cifras', cifra('Inversión', eur(s.inversion), comp('inversion')), cifra('Ventas atribuidas a Meta', eur(s.ventas), comp('ventas')),
           cifra('Compras', num(s.compras), comp('compras')), cifra('ROAS', x(roas(s)), comp('roas'))),
-        per && !per.completo ? el('p', 'suave nota', 'Este periodo no está completo: solo hay datos por día desde el ' + dia(per.desde) + '.') : per && !a ? el('p', 'suave nota', 'Todavía no hay un periodo anterior completo con el que comparar.') : null),
-      todo ? null : el('section', '', el('h2', '', 'Evolución'), semanal ? el('p', 'clave', el('span', '', el('i'), 'Última semana'), el('span', '', el('i', 'a'), 'Tres semanas anteriores')) : null, d.diario && !serie.some((x) => x.inversion > 0 || x.ventas > 0) ? el('p', 'suave', 'Sin inversión en estas fechas.') : el('div', 'graficos', ...graficos)),
-      el('section', '', el('h2', '', mal.length ? 'Eventos por revisar' : 'Ningún evento por revisar'),
+        per && !per.completo ? el('p', 'suave nota', 'Este periodo no está completo: el histórico empieza el ' + dia(s.desde) + '.') : per && !a ? el('p', 'suave nota', 'No hay datos del ' + per.contra + ' para comparar.') : null),
+      todo ? null : el('section', '', el('h2', '', 'Evolución'), semanal ? el('p', 'clave', el('span', '', el('i'), 'Última semana'), el('span', '', el('i', 'a'), 'Tres semanas anteriores')) : null, !serie.some((x) => x.inversion > 0 || x.ventas > 0) ? el('p', 'suave', 'Sin inversión en estas fechas.') : el('div', 'graficos', ...graficos)),
+      pasado ? campanas() : null,
+      pasado ? null : el('section', '', el('h2', '', mal.length ? 'Eventos por revisar' : 'Ningún evento por revisar'),
         el('p', 'suave', !conDatos.length ? 'Todavía no hay eventos por celebrar con datos.' : mal.length ? 'Los anuncios venden poco para lo que se ha invertido desde el inicio de la campaña.' : 'Todos los eventos con datos están por encima del mínimo.'),
         el('div', 'revisar', ...mal.map((e) => el('div', '', el('p', 'nombre', e.nombre), el('p', '', eur(e.inversion) + ' invertidos, ' + eur(e.ventas) + ' en ventas. Cada compra cuesta ' + (ok(e.coste) ? nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(e.coste) + ' €.' : '—')))))),
-      el('section', '', el('h2', '', 'Eventos por celebrar'),
+      pasado ? null : el('section', '', el('h2', '', 'Eventos por celebrar'),
         el('p', 'suave', per ? 'Cifras del periodo elegido. La situación se calcula con toda la campaña. Los eventos ya celebrados y los que no están en la hoja suman arriba, pero no salen en la lista.' : 'Cifras desde el inicio de cada campaña.'), conDatos.length ? lista : el('p', 'nota', 'No hay eventos por celebrar con datos de ventas de Meta.'),
         resto.length ? el('details', '', el('summary', '', resto.length + (resto.length === 1 ? ' evento' : ' eventos') + ' sin datos de ventas de Meta'), ...resto.map((e) => el('p', '', e.nombre + ', ' + dia(e.fecha) + ' ' + partes(e.fecha)[0] + (ok(e.inversion) && e.inversion > 0 ? ': ' + eur(e.inversion) + ' invertidos' : ': ' + (e.estado || 'sin campaña').toLowerCase())))) : null),
       el('footer', '', el('p', '', 'ROAS: euros en ventas por cada euro invertido en anuncios.'),
